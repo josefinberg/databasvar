@@ -1,3 +1,4 @@
+using AnimeTracker.DAL;
 using Microsoft.AspNetCore.Mvc;
 using AnimeTracker.Models;
 
@@ -6,6 +7,12 @@ namespace AnimeTracker.Controllers
 {
     public class AnimeController : Controller
     {
+        private readonly AnimeTitleDal _animeTitleDal;
+        public AnimeController(AnimeTitleDal animeTitleDal)
+        {
+            _animeTitleDal = animeTitleDal;
+        }
+        
         private static List<Anime> animeList = new List<Anime>
         {
             new Anime { AnimeId = 1,  Title = "Jujutsu Kaisen", TotalNrEpisodes = 47, HasWatched = true },
@@ -27,6 +34,7 @@ namespace AnimeTracker.Controllers
             var watched = animeList.Where(a => a.HasWatched).ToList();
 
             ViewBag.Message = "Välkommen till Anime Tracker!";
+            ViewBag.AnimeTitles = _animeTitleDal.GetAllAnimeTitles();
             int totalEpisodes = watched.Sum(a => a.TotalNrEpisodes);
             ViewBag.TotalEpisodes = totalEpisodes;
             ViewBag.Hours = totalEpisodes * 24 / 60;
@@ -55,13 +63,13 @@ namespace AnimeTracker.Controllers
             return RedirectToAction("Index");
         }
 
-    [HttpGet]
-    public IActionResult Add()
-    {
-        var model = new AnimeViewModel();
+        [HttpGet]
+        public IActionResult Add()
+        {
+            var model = new AnimeViewModel();
 
-        return View(model);
-    }
+            return View(model);
+        }
 
         [HttpPost]
         public IActionResult Add(AnimeViewModel model)

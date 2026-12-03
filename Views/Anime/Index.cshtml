@@ -3,12 +3,19 @@
 <h1>@ViewBag.Message</h1>
 
 <h2>Mina anime</h2>
+<p>Här är en lista på alla anime:</p>
+<ul>
+    @foreach (string animeTitle in ViewBag.AnimeTitles)
+    {
+        <li>@animeTitle</li>
+    }
+</ul>
 <p>@ViewData[index: "Info"], totalt @ViewBag.TotalEpisodes avsnitt (ca @ViewBag.Hours timmar).</p>
 <a href="\Anime\Discover" class="button">
     Gå till Anime
 </a>
 <p>Senast tillagd: @ViewBag.LastAdded</p>
-<a href="\Anime\Add" class="button">
+<a href="\Anime\Add" class="button">ViewBag.
     Lägg till egen anime
 </a>
 
