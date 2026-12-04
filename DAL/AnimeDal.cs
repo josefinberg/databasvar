@@ -69,17 +69,5 @@ namespace AnimeTracker.DAL
 
             return animeList;
         }
-
-        public void MarkAsWatched(int animeId)
-        {
-            using var connection = new NpgsqlConnection(_connectionString);
-            connection.Open();
-
-            using var command = new NpgsqlCommand(
-                "INSERT INTO watch_list (anime_id) VALUES (@id) ON CONFLICT (anime_id) DO NOTHING",
-                connection);
-            command.Parameters.AddWithValue("id", animeId);
-            command.ExecuteNonQuery();
-        }
     }
 }
