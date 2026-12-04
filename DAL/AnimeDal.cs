@@ -1,4 +1,5 @@
 using Npgsql;
+using AnimeTracker.Models;
 
 namespace AnimeTracker.DAL
 {
@@ -27,29 +28,44 @@ namespace AnimeTracker.DAL
             
             return animeNames;
         }
-        public List<string> GetAllAnime()
+        public List<Anime> GetAllAnime()
+{
+    List<Anime> animeList = new List<Anime>();
+
+    using var connection = new NpgsqlConnection(_connectionString);
+    connection.Open();
+
+    string sql = @"
+        SELECT 
+            a.anime_id,
+            a.title,
+            a.total_nr_episodes,
+            COALESCE(string_agg(g.genre_name, ', '), '') AS genre
+        FROM anime_list a
+        LEFT JOIN anime_genre ag ON a.anime_id = ag.anime_id
+        LEFT JOIN genre g ON ag.genre_id = g.genre_id
+        GROUP BY a.anime_id, a.title, a.total_nr_episodes
+        ORDER BY a.title;
+    ";
+
+    using var command = new NpgsqlCommand(sql, connection);
+    using var reader = command.ExecuteReader();
+
+    while (reader.Read())
+    {
+        Anime anime = new Anime
         {
-            List<Anime> animeList = new List<Anime>();
-            using var connection = new NpgsqlConnection(_connectionString);
-            connection.Open();
-            string sql = "SELECT anime_id, title, total_nr_episodes, genre, is_favorite, has_watched FROM anime_list";
-            using var command = new NpgsqlCommand(sql, connection); 
-            using var reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                Anime anime = new Anime
-                {
-                    AnimeId = reader.GetInt32(0),
-                    Title = reader.GetString(1),
-                    TotalNrEpisodes = reader.GetInt32(2),
-                    Genre = reader.GetString(3),
-                    IsFavorite = reader.GetBoolean(4),
-                    HasWatched = reader.GetBoolean(5)
-                };
-                animeList.Add(anime);
-            }
-            return animeList;   
-        }
+            Id = reader.GetInt32(0),
+            Title = reader.GetString(1),
+            TotalNrEpisodes = reader.IsDBNull(2) ? 0 : reader.GetInt32(2),
+            Genre = reader.GetString(3)
+        };
+
+        animeList.Add(anime);
+    }
+
+    return animeList;
+}
         
     }
 }
