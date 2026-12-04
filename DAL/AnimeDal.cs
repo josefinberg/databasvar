@@ -38,6 +38,7 @@ public class AnimeDal
     private List<Anime> ReadAnimeList(string query)
     {
         List<Anime> animeList = new List<Anime>();
+        Anime? currentAnime = null;
 
         using var connection = new NpgsqlConnection(_connectionString);
         connection.Open();
@@ -48,19 +49,20 @@ public class AnimeDal
         {
             int animeId = reader.GetInt32(0);
 
-            if (animeList.Count == 0 || animeList.Last().Id != animeId)
+            if (currentAnime == null || currentAnime.Id != animeId)
             {
-                animeList.Add(new Anime
+                currentAnime = new Anime
                 {
                     Id = animeId,
                     Title = reader.GetString(1),
                     TotalNrEpisodes = reader.GetInt32(2)
-                });
+                };
+                animeList.Add(currentAnime);
             }
 
             if (!reader.IsDBNull(3))
             {
-                animeList.Last().Genres.Add(new Genre
+                currentAnime.Genres.Add(new Genre
                 {
                     Id = reader.GetInt32(3),
                     Name = reader.GetString(4)
