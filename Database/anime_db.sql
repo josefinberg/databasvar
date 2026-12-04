@@ -3,7 +3,7 @@ DROP TABLE IF EXISTS anime_genre, watch_list, genre, anime_list CASCADE;
 CREATE TABLE anime_list (
     anime_id          INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     title             VARCHAR(100) NOT NULL UNIQUE,
-    total_nr_episodes INT CHECK (total_nr_episodes > 0)
+    total_nr_episodes INT NOT NULL CHECK (total_nr_episodes > 0)
 );
 
 CREATE TABLE genre (

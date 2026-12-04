@@ -1,73 +1,73 @@
 using Npgsql;
 using AnimeTracker.Models;
 
-namespace AnimeTracker.DAL
+namespace AnimeTracker.DAL;
+
+public class AnimeDal
 {
-    public class AnimeDal
+    private readonly string? _connectionString;
+
+    public AnimeDal(IConfiguration configuration)
     {
-        private string? _connectionString;
+        _connectionString = configuration.GetConnectionString("AnimeTrackerDb");
+    }
 
-        public AnimeDal(IConfiguration configuration)
+    public List<Anime> GetAllAnime()
+    {
+        string query = "SELECT a.anime_id, a.title, a.total_nr_episodes, g.genre_id, g.genre_name " +
+                       "FROM anime_list a " +
+                       "LEFT JOIN anime_genre ag ON ag.anime_id = a.anime_id " +
+                       "LEFT JOIN genre g ON g.genre_id = ag.genre_id " +
+                       "ORDER BY a.title, g.genre_name";
+
+        return ReadAnimeList(query);
+    }
+
+    public List<Anime> GetUnwatchedAnime()
+    {
+        string query = "SELECT a.anime_id, a.title, a.total_nr_episodes, g.genre_id, g.genre_name " +
+                       "FROM anime_list a " +
+                       "LEFT JOIN anime_genre ag ON ag.anime_id = a.anime_id " +
+                       "LEFT JOIN genre g ON g.genre_id = ag.genre_id " +
+                       "WHERE a.anime_id NOT IN (SELECT anime_id FROM watch_list) " +
+                       "ORDER BY a.title, g.genre_name";
+
+        return ReadAnimeList(query);
+    }
+    
+    private List<Anime> ReadAnimeList(string query)
+    {
+        List<Anime> animeList = new List<Anime>();
+
+        using var connection = new NpgsqlConnection(_connectionString);
+        connection.Open();
+
+        using var command = new NpgsqlCommand(query, connection);
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
         {
-            _connectionString = configuration.GetConnectionString("AnimeTrackerDb");
-        }
+            int animeId = reader.GetInt32(0);
 
-        public List<string> GetAllAnimeTitles()
-        {
-            List<string> animeNames = new List<string>();
-
-            using var connection = new NpgsqlConnection(_connectionString);
-            connection.Open();
-
-            using var command = new NpgsqlCommand("SELECT total_nr_episodes, title FROM anime_list", connection);
-            using var reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                animeNames.Add(reader.GetString(1));
-            }
-
-            return animeNames;
-        }
-
-        public List<Anime> GetAllAnime() => GetAnime(onlyUnwatched: false);
-
-        public List<Anime> GetUnwatchedAnime() => GetAnime(onlyUnwatched: true);
-
-        private List<Anime> GetAnime(bool onlyUnwatched)
-        {
-            var animeList = new List<Anime>();
-
-            using var connection = new NpgsqlConnection(_connectionString);
-            connection.Open();
-
-            string sql = $@"
-                SELECT 
-                    a.anime_id,
-                    a.title,
-                    a.total_nr_episodes,
-                    COALESCE(string_agg(g.genre_name, ', ' ORDER BY g.genre_name), '') AS genre
-                FROM anime_list a
-                LEFT JOIN anime_genre ag ON a.anime_id = ag.anime_id
-                LEFT JOIN genre g ON ag.genre_id = g.genre_id
-                {(onlyUnwatched ? "WHERE NOT EXISTS (SELECT 1 FROM watch_list w WHERE w.anime_id = a.anime_id)" : "")}
-                GROUP BY a.anime_id, a.title, a.total_nr_episodes
-                ORDER BY a.title;";
-
-            using var command = new NpgsqlCommand(sql, connection);
-            using var reader = command.ExecuteReader();
-
-            while (reader.Read())
+            if (animeList.Count == 0 || animeList.Last().Id != animeId)
             {
                 animeList.Add(new Anime
                 {
-                    Id = reader.GetInt32(0),
+                    Id = animeId,
                     Title = reader.GetString(1),
-                    TotalNrEpisodes = reader.IsDBNull(2) ? 0 : reader.GetInt32(2),
-                    Genre = reader.GetString(3)
+                    TotalNrEpisodes = reader.GetInt32(2)
                 });
             }
 
-            return animeList;
+            if (!reader.IsDBNull(3))
+            {
+                animeList.Last().Genres.Add(new Genre
+                {
+                    Id = reader.GetInt32(3),
+                    Name = reader.GetString(4)
+                });
+            }
         }
+
+        return animeList;
     }
 }

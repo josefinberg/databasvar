@@ -5,9 +5,6 @@ namespace AnimeTracker.Models
        public int Id {get;set;}
        public string Title {get;set;} ="";
        public int TotalNrEpisodes {get;set;}
-       public string Genre {get;set;} ="";
-       public bool IsFavorite {get;set;} 
-       public bool HasWatched {get;set;}
+       public List<Genre> Genres {get;set;} = new List<Genre>();
     }
 }
-
