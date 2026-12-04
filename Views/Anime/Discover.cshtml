@@ -9,7 +9,7 @@
     <p>Antal avsnitt: @anime.TotalNrEpisodes</p>
 
     <form asp-action="AddToList" method="post">
-        <input type="hidden" name="id" value="@anime.AnimeId" />
+        <input type="hidden" name="id" value="@anime.Id" />
         <button type="submit">Lägg till i min lista</button>
     </form>
 }

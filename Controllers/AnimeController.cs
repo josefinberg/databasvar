@@ -15,18 +15,18 @@ namespace AnimeTracker.Controllers
         
         private static List<Anime> animeList = new List<Anime>
         {
-            new Anime { AnimeId = 1,  Title = "Jujutsu Kaisen", TotalNrEpisodes = 47, HasWatched = true },
-            new Anime { AnimeId = 2,  Title = "Naruto", TotalNrEpisodes = 220 },
-            new Anime { AnimeId = 3,  Title = "One Piece", TotalNrEpisodes = 1000, HasWatched = true },
-            new Anime { AnimeId = 4,  Title = "Attack on Titan", TotalNrEpisodes = 75 },
-            new Anime { AnimeId = 5,  Title = "Demon Slayer", TotalNrEpisodes = 44 },
-            new Anime { AnimeId = 6,  Title = "My Hero Academia", TotalNrEpisodes = 88, HasWatched = true },
-            new Anime { AnimeId = 7,  Title = "Death Note", TotalNrEpisodes = 37 },
-            new Anime { AnimeId = 8,  Title = "Dragon Ball Z", TotalNrEpisodes = 291 },
-            new Anime { AnimeId = 9,  Title = "Fullmetal Alchemist: Brotherhood", TotalNrEpisodes = 64 },
-            new Anime { AnimeId = 10, Title = "Tokyo Revengers", TotalNrEpisodes = 24 },
-            new Anime { AnimeId = 11, Title = "Black Clover", TotalNrEpisodes = 170 },
-            new Anime { AnimeId = 12, Title = "Bleach", TotalNrEpisodes = 366 }
+            new Anime { Id = 1,  Title = "Jujutsu Kaisen", TotalNrEpisodes = 47, HasWatched = true },
+            new Anime { Id = 2,  Title = "Naruto", TotalNrEpisodes = 220 },
+            new Anime { Id = 3,  Title = "One Piece", TotalNrEpisodes = 1000, HasWatched = true },
+            new Anime { Id = 4,  Title = "Attack on Titan", TotalNrEpisodes = 75 },
+            new Anime { Id = 5,  Title = "Demon Slayer", TotalNrEpisodes = 44 },
+            new Anime { Id = 6,  Title = "My Hero Academia", TotalNrEpisodes = 88, HasWatched = true },
+            new Anime { Id = 7,  Title = "Death Note", TotalNrEpisodes = 37 },
+            new Anime { Id = 8,  Title = "Dragon Ball Z", TotalNrEpisodes = 291 },
+            new Anime { Id = 9,  Title = "Fullmetal Alchemist: Brotherhood", TotalNrEpisodes = 64 },
+            new Anime { Id = 10, Title = "Tokyo Revengers", TotalNrEpisodes = 24 },
+            new Anime { Id = 11, Title = "Black Clover", TotalNrEpisodes = 170 },
+            new Anime { Id = 12, Title = "Bleach", TotalNrEpisodes = 366 }
         };
 
         public IActionResult Index()
@@ -53,7 +53,7 @@ namespace AnimeTracker.Controllers
         [HttpPost]
         public IActionResult AddToList(int id)
         {
-            var anime = animeList.FirstOrDefault(a => a.AnimeId == id);
+            var anime = animeList.FirstOrDefault(a => a.Id == id);
 
             if (anime != null)
             {
@@ -81,7 +81,7 @@ namespace AnimeTracker.Controllers
 
             var anime = new Anime
             {
-                AnimeId = animeList.Max(a => a.AnimeId) + 1,
+                Id = animeList.Max(a => a.Id) + 1,
                 Title = model.Title,
                 TotalNrEpisodes = model.TotalNrEpisodes,
                 Genre = model.Genre,
