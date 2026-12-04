@@ -59,6 +59,3 @@ INSERT INTO watch_list (anime_id, episodes_watched) VALUES
     (3, 37),
     (4, 63),
     (7, 12);
-
-SELECT COUNT(*) FROM anime_genre;
-SELECT * FROM anime_genre WHERE anime_id IN (5, 6, 8);
