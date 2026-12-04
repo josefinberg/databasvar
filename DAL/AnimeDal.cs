@@ -3,11 +3,11 @@ using AnimeTracker.Models;
 
 namespace AnimeTracker.DAL
 {
-    public class AnimeTitleDal
+    public class AnimeDal
     {
         private string? _connectionString;
 
-        public AnimeTitleDal(IConfiguration configuration)
+        public AnimeDal(IConfiguration configuration)
         {
             _connectionString = configuration.GetConnectionString("AnimeTrackerDb");
         }

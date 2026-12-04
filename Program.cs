@@ -4,7 +4,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddScoped<AnimeTitleDal>();
+builder.Services.AddScoped<AnimeDal>();
+builder.Services.AddScoped<GenreDal>();
+builder.Services.AddScoped<WatchListDal>();
 
 var app = builder.Build();
 

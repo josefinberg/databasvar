@@ -7,10 +7,10 @@ namespace AnimeTracker.Controllers
 {
     public class AnimeController : Controller
     {
-        private readonly AnimeTitleDal _animeTitleDal;
-        public AnimeController(AnimeTitleDal animeTitleDal)
+        private readonly AnimeDal _animeDal;
+        public AnimeController(AnimeDal animeDal)
         {
-            _animeTitleDal = animeTitleDal;
+            _animeDal = animeDal;
         }
         
         private static List<Anime> animeList = new List<Anime>
@@ -34,7 +34,7 @@ namespace AnimeTracker.Controllers
             var watched = animeList.Where(a => a.HasWatched).ToList();
 
             ViewBag.Message = "Välkommen till Anime Tracker!";
-            ViewBag.AnimeTitles = _animeTitleDal.GetAllAnimeTitles();
+            ViewBag.AnimeTitles = _animeDal.GetAllAnimeTitles();
             int totalEpisodes = watched.Sum(a => a.TotalNrEpisodes);
             ViewBag.TotalEpisodes = totalEpisodes;
             ViewBag.Hours = totalEpisodes * 24 / 60;
