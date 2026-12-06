@@ -1,26 +1,31 @@
 @model List<AnimeTracker.Models.Anime>
 
-<h1>@ViewBag.Message</h1>
+<h1>Alla anime</h1>
 
-<h2>Mina anime</h2>
-<p>Här är en lista på alla anime:</p>
-<ul>
-    @foreach (string animeTitle in ViewBag.AnimeTitles)
+<p>
+    <a asp-controller="WatchList" asp-action="Index">Min lista</a> |
+    <a asp-action="Discover">Upptäck</a>
+</p>
+
+<table class="table">
+    <tr>
+        <th>Titel</th>
+        <th>Avsnitt</th>
+        <th>Genrer</th>
+        <th></th>
+    </tr>
+    @foreach (var anime in Model)
     {
-        <li>@animeTitle</li>
+        <tr>
+            <td>@anime.Title</td>
+            <td>@anime.TotalNrEpisodes</td>
+            <td>@string.Join(", ", anime.Genres.Select(genre => genre.Name))</td>
+            <td>
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" name="id" value="@anime.Id" />
+                    <button type="submit" onclick="return confirm('Vill du ta bort @anime.Title?')">Ta bort</button>
+                </form>
+            </td>
+        </tr>
     }
-</ul>
-<p>@ViewData[index: "Info"], totalt @ViewBag.TotalEpisodes avsnitt (ca @ViewBag.Hours timmar).</p>
-<a href="\Anime\Discover" class="button">
-    Gå till Anime
-</a>
-<p>Senast tillagd: @ViewBag.LastAdded</p>
-<a href="\Anime\Add" class="button">
-    Lägg till egen anime
-</a>
-
-@foreach (var anime in Model)
-{
-    <h3>@anime.Title @(anime.IsFavorite ? "<3" : "")</h3>
-    <p>Antal avsnitt: @anime.TotalNrEpisodes</p>
-}
+</table>

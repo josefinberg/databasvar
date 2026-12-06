@@ -23,7 +23,8 @@ public class WatchListDal
         string query = "SELECT w.watchlist_id, w.episodes_watched, " +
                        "a.anime_id, a.title, a.total_nr_episodes " +
                        "FROM watch_list w " +
-                       "JOIN anime_list a ON a.anime_id = w.anime_id";
+                       "JOIN anime_list a ON a.anime_id = w.anime_id " +
+                       "ORDER BY a.title";
         
         using var command = new NpgsqlCommand(query, connection);
         using var reader = command.ExecuteReader();

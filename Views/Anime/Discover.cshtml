@@ -2,17 +2,30 @@
 
 <h1>Upptäck</h1>
 
-@foreach (var anime in Model)
-{
-    <div>
-        <h3>@anime.Title</h3>
-        <p>Avsnitt: @anime.TotalNrEpisodes</p>
-        <p>Genre: @anime.Genre</p>
+<p>
+    <a asp-controller="WatchList" asp-action="Index">Min lista</a> |
+    <a asp-action="Index">Alla anime</a>
+</p>
 
-        <form asp-action="AddToList" method="post">
-            <input type="hidden" name="id" value="@anime.Id" />
-            <button type="submit">Markera som sedd</button>
-        </form>
-    </div>
-    <hr />
-}
+<table class="table">
+    <tr>
+        <th>Titel</th>
+        <th>Avsnitt</th>
+        <th>Genrer</th>
+        <th></th>
+    </tr>
+    @foreach (var anime in Model)
+    {
+        <tr>
+            <td>@anime.Title</td>
+            <td>@anime.TotalNrEpisodes</td>
+            <td>@string.Join(", ", anime.Genres.Select(genre => genre.Name))</td>
+            <td>
+                <form asp-action="AddToList" method="post">
+                    <input type="hidden" name="id" value="@anime.Id" />
+                    <button type="submit">Lägg till i min lista</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>
