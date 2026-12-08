@@ -1,0 +1,37 @@
+@model List<AnimeTracker.Models.WatchList>
+
+<h1>Min lista</h1>
+
+<p>
+    <a asp-controller="Anime" asp-action="Index">Alla anime</a> |
+    <a asp-controller="Anime" asp-action="Discover">Upptäck</a>
+</p>
+
+<table class="table">
+    <tr>
+        <th>Titel</th>
+        <th>Sedda avsnitt</th>
+        <th></th>
+    </tr>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Anime.Title</td>
+            <td>
+                <form asp-action="UpdateWatchedEpisodes" method="post">
+                    <input type="hidden" name="watchListId" value="@item.Id" />
+                    <input type="number" name="watchedEpisodes" value="@item.WatchedEpisodes"
+                           min="0" max="@item.Anime.TotalNrEpisodes" />
+                    / @item.Anime.TotalNrEpisodes
+                    <button type="submit">Spara</button>
+                </form>
+            </td>
+            <td>
+                <form asp-action="Remove" method="post">
+                    <input type="hidden" name="watchListId" value="@item.Id" />
+                    <button type="submit">Ta bort</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>

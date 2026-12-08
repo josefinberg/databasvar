@@ -1,0 +1,23 @@
+@model AnimeTracker.Models.AnimeViewModel
+
+<h1>Redigera anime</h1>
+
+<p><a asp-action="Index">Tillbaka till alla anime</a></p>
+
+<form asp-action="Edit" method="post">
+    <input asp-for="Id" type="hidden" />
+
+    <p>
+        <label asp-for="Title">Titel</label><br />
+        <input asp-for="Title" type="text" />
+        <span asp-validation-for="Title"></span>
+    </p>
+
+    <p>
+        <label asp-for="TotalNrEpisodes">Antal avsnitt</label><br />
+        <input asp-for="TotalNrEpisodes" type="number" />
+        <span asp-validation-for="TotalNrEpisodes"></span>
+    </p>
+
+    <button type="submit">Spara</button>
+</form>

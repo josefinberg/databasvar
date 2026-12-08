@@ -1,4 +1,5 @@
 using AnimeTracker.DAL;
+using AnimeTracker.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AnimeTracker.Controllers
@@ -7,11 +8,13 @@ namespace AnimeTracker.Controllers
     {
         private readonly AnimeDal _animeDal;
         private readonly WatchListDal _watchListDal;
+        private readonly GenreDal _genreDal;
 
-        public AnimeController(AnimeDal animeDal, WatchListDal watchListDal)
+        public AnimeController(AnimeDal animeDal, WatchListDal watchListDal, GenreDal genreDal)
         {
             _animeDal = animeDal;
             _watchListDal = watchListDal;
+            _genreDal = genreDal;
         }
 
         public IActionResult Index()
@@ -29,6 +32,75 @@ namespace AnimeTracker.Controllers
         {
             _watchListDal.Add(id);
             return RedirectToAction("Discover");
+        }
+
+        [HttpGet]
+        public IActionResult Add()
+        {
+            AnimeViewModel model = new AnimeViewModel
+            {
+                AllGenres = _genreDal.GetAll()
+            };
+            return View(model);
+        }
+
+        [HttpPost]
+        public IActionResult Add(AnimeViewModel model)
+        {
+            List<Genre> allGenres = _genreDal.GetAll();
+
+            if (!ModelState.IsValid)
+            {
+                model.AllGenres = allGenres;
+                return View(model);
+            }
+
+            Anime anime = new Anime
+            {
+                Title = model.Title,
+                TotalNrEpisodes = model.TotalNrEpisodes,
+                Genres = allGenres.Where(genre => model.SelectedGenreIds.Contains(genre.Id)).ToList()
+            };
+            _animeDal.Create(anime);
+
+            return RedirectToAction("Index");
+        }
+
+        [HttpGet]
+        public IActionResult Edit(int id)
+        {
+            Anime? anime = _animeDal.GetById(id);
+            if (anime == null)
+            {
+                return NotFound();
+            }
+
+            AnimeViewModel model = new AnimeViewModel
+            {
+                Id = anime.Id,
+                Title = anime.Title,
+                TotalNrEpisodes = anime.TotalNrEpisodes
+            };
+            return View(model);
+        }
+
+        [HttpPost]
+        public IActionResult Edit(AnimeViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            Anime anime = new Anime
+            {
+                Id = model.Id,
+                Title = model.Title,
+                TotalNrEpisodes = model.TotalNrEpisodes
+            };
+            _animeDal.Update(anime);
+
+            return RedirectToAction("Index");
         }
 
         [HttpPost]

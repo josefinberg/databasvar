@@ -1,37 +1,34 @@
-
 @model AnimeTracker.Models.AnimeViewModel
-@if (ViewBag.LastAdded != null) { <p>Senast tillagd: @ViewBag.LastAdded</p> }
 
 <h1>Lägg till anime</h1>
 
+<p><a asp-action="Index">Tillbaka till alla anime</a></p>
+
 <form asp-action="Add" method="post">
+    <p>
+        <label asp-for="Title">Titel</label><br />
+        <input asp-for="Title" type="text" />
+        <span asp-validation-for="Title"></span>
+    </p>
 
-    <label asp-for="Title">Anime title</label><br />
-    <span asp-validation-for="Title"></span>
-    <input asp-for="Title" type="text"/><br />
+    <p>
+        <label asp-for="TotalNrEpisodes">Antal avsnitt</label><br />
+        <input asp-for="TotalNrEpisodes" type="number" />
+        <span asp-validation-for="TotalNrEpisodes"></span>
+    </p>
 
-    <label asp-for="TotalNrEpisodes">Number of episodes</label><br />
-    <span asp-validation-for="TotalNrEpisodes"></span>
-    <input asp-for="TotalNrEpisodes" type="number"/><br />
-
-    <label asp-for="Genre">Genre</label><br />
-
-    <select asp-for="Genre">
-    <option value="">Choose genre</option>
-
-    @foreach (var genre in Model.Genres)
-    {
-        <option value="@genre">@genre</option>
-    }
-</select>
-    <br />
-
-    <label>
-        <input asp-for="IsFavorite" type="checkbox" />
-        Favorite
-    </label>
-    <br />
+    <p>
+        Genrer<br />
+        @foreach (var genre in Model.AllGenres)
+        {
+            <label>
+                <input type="checkbox" name="SelectedGenreIds" value="@genre.Id"
+                       checked="@Model.SelectedGenreIds.Contains(genre.Id)" />
+                @genre.Name
+            </label>
+            <br />
+        }
+    </p>
 
     <button type="submit">Lägg till anime</button>
-
 </form>

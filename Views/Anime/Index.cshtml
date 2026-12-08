@@ -4,7 +4,8 @@
 
 <p>
     <a asp-controller="WatchList" asp-action="Index">Min lista</a> |
-    <a asp-action="Discover">Upptäck</a>
+    <a asp-action="Discover">Upptäck</a> |
+    <a asp-action="Add">Lägg till anime</a>
 </p>
 
 <table class="table">
@@ -21,6 +22,7 @@
             <td>@anime.TotalNrEpisodes</td>
             <td>@string.Join(", ", anime.Genres.Select(genre => genre.Name))</td>
             <td>
+                <a asp-action="Edit" asp-route-id="@anime.Id">Redigera</a>
                 <form asp-action="Delete" method="post">
                     <input type="hidden" name="id" value="@anime.Id" />
                     <button type="submit" onclick="return confirm('Vill du ta bort @anime.Title?')">Ta bort</button>
