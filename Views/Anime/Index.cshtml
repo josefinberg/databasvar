@@ -1,3 +1,4 @@
+
 @model List<AnimeTracker.Models.Anime>
 
 <h1>Alla anime</h1>
@@ -8,6 +9,13 @@
     <a asp-action="Add">Lägg till anime</a>
 </p>
 
+<form asp-controller="Anime" asp-action="Search" method="get">
+    <input type="text"
+           name="searchTerm"
+           placeholder="Sök efter anime..." />
+    <button type="submit">Sök</button>
+</form>
+
 <table class="table">
     <tr>
         <th>Titel</th>
@@ -15,6 +23,7 @@
         <th>Genrer</th>
         <th></th>
     </tr>
+
     @foreach (var anime in Model)
     {
         <tr>

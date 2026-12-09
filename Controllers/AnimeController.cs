@@ -110,12 +110,11 @@ namespace AnimeTracker.Controllers
             return RedirectToAction("Index");
         }
 
-        [HttpPost]
+        [HttpGet]
         public IActionResult Search(string searchTerm)
         {
            var animeList = _animeDal.SearchAnimeByTitle(searchTerm);
             return View("Index", animeList);
-
         }
     }
 }

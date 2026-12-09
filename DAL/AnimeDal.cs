@@ -199,18 +199,54 @@ public class AnimeDal
         command.Parameters.AddWithValue("id", anime.Id);
         command.ExecuteNonQuery();
     }
-    public List<Anime> SearchAnimeByTitle(string SearchAnime)
+    
+public List<Anime> SearchAnimeByTitle(string searchTerm)
+{
+    List<Anime> animeSearchList = new List<Anime>();
+    Anime? currentAnime = null;
+
+    using var connection = new NpgsqlConnection(_connectionString);
+    connection.Open();
+
+    string sql = "SELECT a.anime_id, a.title, a.total_nr_episodes, g.genre_id, g.genre_name " +
+                 "FROM anime_list a " +
+                 "LEFT JOIN anime_genre ag ON ag.anime_id = a.anime_id " +
+                 "LEFT JOIN genre g ON g.genre_id = ag.genre_id " +
+                 "WHERE a.title ILIKE @searchTerm " +
+                 "ORDER BY a.title, g.genre_name";
+
+    using var command = new NpgsqlCommand(sql, connection);
+    command.Parameters.AddWithValue("searchTerm", "%" + searchTerm + "%");
+
+    using var reader = command.ExecuteReader();
+
+    while (reader.Read())
     {
-        var animeSearchList = new List<Anime>();
-        using var connection = new NpgsqlConnection(_connectionString);
-        connection.Open(); 
-        string sql = @"
-        SELECT *
-        FROM anime
-        WHERE anime.title ILIKE @searchTerm";
+        int animeId = reader.GetInt32(0);
 
-        return animeSearchList;
-        
+        if (currentAnime == null || currentAnime.Id != animeId)
+        {
+            currentAnime = new Anime
+            {
+                Id = animeId,
+                Title = reader.GetString(1),
+                TotalNrEpisodes = reader.GetInt32(2)
+            };
 
+            animeSearchList.Add(currentAnime);
+        }
+
+        if (!reader.IsDBNull(3))
+        {
+            currentAnime.Genres.Add(new Genre
+            {
+                Id = reader.GetInt32(3),
+                Name = reader.GetString(4)
+            });
+        }
     }
+
+    return animeSearchList;
+}
+
 }
