@@ -109,5 +109,13 @@ namespace AnimeTracker.Controllers
             _animeDal.Delete(id);
             return RedirectToAction("Index");
         }
+
+        [HttpPost]
+        public IActionResult Search(string searchTerm)
+        {
+           var animeList = _animeDal.SearchAnimeByTitle(searchTerm);
+            return View("Index", animeList);
+
+        }
     }
 }

@@ -199,4 +199,18 @@ public class AnimeDal
         command.Parameters.AddWithValue("id", anime.Id);
         command.ExecuteNonQuery();
     }
+    public List<Anime> SearchAnimeByTitle(string SearchAnime)
+    {
+        var animeSearchList = new List<Anime>();
+        using var connection = new NpgsqlConnection(_connectionString);
+        connection.Open(); 
+        string sql = @"
+        SELECT *
+        FROM anime
+        WHERE anime.title ILIKE @searchTerm";
+
+        return animeSearchList;
+        
+
+    }
 }
