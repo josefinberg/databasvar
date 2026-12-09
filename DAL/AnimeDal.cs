@@ -188,17 +188,37 @@ public class AnimeDal
     {
         using var connection = new NpgsqlConnection(_connectionString);
         connection.Open();
+        using var transaction = connection.BeginTransaction();
 
-        string query = "UPDATE anime_list " +
-                       "SET title = @title, total_nr_episodes = @totalNrEpisodes " +
-                       "WHERE anime_id = @id";
-        using var command = new NpgsqlCommand(query, connection);
+        string updateQuery = "UPDATE anime_list " +
+                            "SET title = @title, total_nr_episodes = @totalNrEpisodes " +
+                            "WHERE anime_id = @id";
+        using (var updateCommand = new NpgsqlCommand(updateQuery, connection, transaction))
+        {
+            updateCommand.Parameters.AddWithValue("title", anime.Title);
+            updateCommand.Parameters.AddWithValue("totalNrEpisodes", anime.TotalNrEpisodes);
+            updateCommand.Parameters.AddWithValue("id", anime.Id);
+            updateCommand.ExecuteNonQuery();
+        }
 
-        command.Parameters.AddWithValue("title", anime.Title);
-        command.Parameters.AddWithValue("totalNrEpisodes", anime.TotalNrEpisodes);
-        command.Parameters.AddWithValue("id", anime.Id);
-        command.ExecuteNonQuery();
-    }
+        string deleteQuery = "DELETE FROM anime_genre WHERE anime_id = @id";
+        using (var deleteCommand = new NpgsqlCommand(deleteQuery, connection, transaction))
+        {
+            deleteCommand.Parameters.AddWithValue("id", anime.Id);
+            deleteCommand.ExecuteNonQuery();
+        }
+
+        foreach (Genre genre in anime.Genres)
+        {
+            string insertQuery = "INSERT INTO anime_genre (anime_id, genre_id) VALUES (@animeId, @genreId)";
+            using var insertCommand = new NpgsqlCommand(insertQuery, connection, transaction);
+            insertCommand.Parameters.AddWithValue("animeId", anime.Id);
+            insertCommand.Parameters.AddWithValue("genreId", genre.Id);
+            insertCommand.ExecuteNonQuery();
+        }
+
+    transaction.Commit();
+}
     
 public List<Anime> SearchAnimeByTitle(string searchTerm)
 {

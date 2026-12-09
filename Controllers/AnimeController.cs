@@ -79,7 +79,9 @@ namespace AnimeTracker.Controllers
             {
                 Id = anime.Id,
                 Title = anime.Title,
-                TotalNrEpisodes = anime.TotalNrEpisodes
+                TotalNrEpisodes = anime.TotalNrEpisodes,
+                AllGenres = _genreDal.GetAll(),
+                SelectedGenreIds = anime.Genres.Select(g => g.Id).ToList()
             };
             return View(model);
         }
@@ -87,8 +89,10 @@ namespace AnimeTracker.Controllers
         [HttpPost]
         public IActionResult Edit(AnimeViewModel model)
         {
+            List<Genre> allGenres = _genreDal.GetAll();
             if (!ModelState.IsValid)
             {
+                model.AllGenres = _genreDal.GetAll();
                 return View(model);
             }
 
@@ -96,7 +100,8 @@ namespace AnimeTracker.Controllers
             {
                 Id = model.Id,
                 Title = model.Title,
-                TotalNrEpisodes = model.TotalNrEpisodes
+                TotalNrEpisodes = model.TotalNrEpisodes,
+                Genres = allGenres.Where(genre => model.SelectedGenreIds.Contains(genre.Id)).ToList()
             };
             _animeDal.Update(anime);
 

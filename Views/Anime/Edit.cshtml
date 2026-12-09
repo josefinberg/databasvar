@@ -12,6 +12,18 @@
         <input asp-for="Title" type="text" />
         <span asp-validation-for="Title"></span>
     </p>
+    
+    Genrer<br />
+    @foreach (var genre in Model.AllGenres)
+    {
+        <label>
+            <input type="checkbox" name="SelectedGenreIds" value="@genre.Id"
+                   checked="@Model.SelectedGenreIds.Contains(genre.Id)" />
+            @genre.Name
+        </label>
+        <br />
+    }
+</p>
 
     <p>
         <label asp-for="TotalNrEpisodes">Antal avsnitt</label><br />
