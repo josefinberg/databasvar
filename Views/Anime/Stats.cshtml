@@ -1,0 +1,23 @@
+@model Dictionary<string, int>
+
+<h1>Statistik</h1>
+<p><a asp-action="Index">Tillbaka till alla anime</a></p>
+
+<canvas id="genreChart" width="600" height="300"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Keys));
+    const values = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Values));
+
+    new Chart(document.getElementById('genreChart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Antal anime per genre',
+                data: values
+            }]
+        }
+    });
+</script>

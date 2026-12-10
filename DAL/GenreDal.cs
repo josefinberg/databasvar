@@ -61,4 +61,27 @@ public class GenreDal
         
         return animeGenres;
     }
+    
+    public Dictionary<string, int> GetAnimeCountPerGenre()
+    {
+        var result = new Dictionary<string, int>();
+
+        using var connection = new NpgsqlConnection(_connectionString);
+        connection.Open();
+
+        string query = "SELECT g.genre_name, COUNT(ag.anime_id) " +
+                    "FROM genre g " +
+                    "LEFT JOIN anime_genre ag ON ag.genre_id = g.genre_id " +
+                    "GROUP BY g.genre_name " +
+                    "ORDER BY g.genre_name";
+
+        using var command = new NpgsqlCommand(query, connection);
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            result.Add(reader.GetString(0), (int)reader.GetInt64(1));
+        }
+
+        return result;
+    }
 }

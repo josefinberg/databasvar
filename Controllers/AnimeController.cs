@@ -121,5 +121,9 @@ namespace AnimeTracker.Controllers
            var animeList = _animeDal.SearchAnimeByTitle(searchTerm);
             return View("Index", animeList);
         }
+        public IActionResult Stats()
+        {
+            return View(_genreDal.GetAnimeCountPerGenre());
+        }
     }
 }
