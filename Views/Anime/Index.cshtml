@@ -10,10 +10,27 @@
     <a asp-action="Stats">Statistik</a>.
 </p>
 
-<form asp-controller="Anime" asp-action="Search" method="get">
-    <input type="text"
-           name="searchTerm"
+<form asp-controller="Anime" asp-action="Index" method="get">
+    <input type="text" name="searchTerm" value="@ViewBag.SearchTerm"
            placeholder="Sök efter anime..." />
+
+    <select name="genreId">
+        <option value="">Alla genrer</option>
+        @foreach (var genre in (List<AnimeTracker.Models.Genre>)ViewBag.Genres)
+        {
+            <option value="@genre.Id" selected="@((int?)ViewBag.SelectedGenreId == genre.Id)">
+                @genre.Name
+            </option>
+        }
+    </select>
+
+    <select name="sortOrder">
+        <option value="title_asc" selected="@(ViewBag.SortOrder == "title_asc")">Titel A–Ö</option>
+        <option value="title_desc" selected="@(ViewBag.SortOrder == "title_desc")">Titel Ö–A</option>
+        <option value="episodes_asc" selected="@(ViewBag.SortOrder == "episodes_asc")">Avsnitt, minst först</option>
+        <option value="episodes_desc" selected="@(ViewBag.SortOrder == "episodes_desc")">Avsnitt, flest först</option>
+    </select>
+
     <button type="submit">Sök</button>
 </form>
 

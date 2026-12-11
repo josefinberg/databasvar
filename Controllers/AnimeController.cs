@@ -17,10 +17,34 @@ namespace AnimeTracker.Controllers
             _genreDal = genreDal;
         }
 
-        public IActionResult Index()
+    public IActionResult Index(string? searchTerm, int? genreId, string? sortOrder)
+    {
+        List<Anime> animeList = string.IsNullOrWhiteSpace(searchTerm)
+            ? _animeDal.GetAllAnime()
+            : _animeDal.SearchAnimeByTitle(searchTerm);
+
+        if (genreId.HasValue)
         {
-            return View(_animeDal.GetAllAnime());
+            animeList = animeList
+                .Where(a => a.Genres.Any(g => g.Id == genreId.Value))
+                .ToList();
         }
+
+        animeList = sortOrder switch
+        {
+            "title_desc"   => animeList.OrderByDescending(a => a.Title).ToList(),
+            "episodes_asc" => animeList.OrderBy(a => a.TotalNrEpisodes).ToList(),
+            "episodes_desc" => animeList.OrderByDescending(a => a.TotalNrEpisodes).ToList(),
+            _              => animeList.OrderBy(a => a.Title).ToList()
+        };
+
+        ViewBag.Genres = _genreDal.GetAll();
+        ViewBag.SearchTerm = searchTerm;
+        ViewBag.SelectedGenreId = genreId;
+        ViewBag.SortOrder = sortOrder;
+
+        return View(animeList);
+    }
 
         public IActionResult Discover()
         {
